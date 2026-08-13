@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Marks Submission</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(74, 144, 226, 0.3);
+        }
+
+        .marks-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .pass { background-color: rgba(46, 204, 113, 0.2); color: #27ae60; border: 1px solid #2ecc71; }
+        .fail { background-color: rgba(231, 76, 60, 0.2); color: #c0392b; border: 1px solid #e74c3c; }
+
+        @media (max-width: 480px) {
+            .marks-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Marks Submission</h2>
+    <form id="marksForm">
+        <div class="form-group">
+            <label for="studentName">Student Name</label>
+            <input type="text" id="studentName" placeholder="Enter Full Name" required>
+        </div>
+        <div class="form-group">
+            <label for="rollNo">Roll Number / ID</label>
+            <input type="text" id="rollNo" placeholder="e.g. STU123" required>
+        </div>
+
+        <div class="marks-grid">
+            <div class="form-group">
+                <label for="math">Mathematics (0-100)</label>
+                <input type="number" id="math" class="subject-mark" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+                <label for="science">Science (0-100)</label>
+                <input type="number" id="science" class="subject-mark" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+                <label for="english">English (0-100)</label>
+                <input type="number" id="english" class="subject-mark" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+                <label for="history">History (0-100)</label>
+                <input type="number" id="history" class="subject-mark" min="0" max="100" required>
+            </div>
+        </div>
+
+        <button type="submit">Submit & Calculate</button>
+    </form>
+
+    <div id="result" class="result-box"></div>
+</div>
+
+<script>
+    document.getElementById('marksForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Get Input Values
+        const name = document.getElementById('studentName').value;
+        const marks = Array.from(document.querySelectorAll('.subject-mark')).map(input => Number(input.value));
+        
+        // Calculations
+        const total = marks.reduce((sum, current) => sum + current, 0);
+        const percentage = (total / (marks.length * 100)) * 100;
+        const passStatus = marks.every(mark => mark >= 33); // Passing mark set at 33
+
+        // Display Results
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        
+        if (passStatus) {
+            resultDiv.className = 'result-box pass';
+            resultDiv.innerHTML = `
+                <div>${name} - Passed</div>
+                <div style="font-size: 0.9em; margin-top:5px;">Total: ${total}/400 | Percentage: ${percentage.toFixed(2)}%</div>
+            `;
+        } else {
+            resultDiv.className = 'result-box fail';
+            resultDiv.innerHTML = `
+                <div>${name} - Failed</div>
+                <div style="font-size: 0.8em; font-weight: normal;">Must score at least 33 in all subjects.</div>
+            `;
+        }
+
+        // Logic for backend submission would go here (e.g., using fetch to a server)
+        console.log("Data Submitted:", { name, total, percentage, passStatus });
+    });
+</script>
+
+</body>
+</html>
